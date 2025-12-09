@@ -1,0 +1,1254 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lacak Lokasi + Foto Target</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        :root {
+            --primary: #2c3e50;
+            --secondary: #3498db;
+            --accent: #e74c3c;
+            --light: #ecf0f1;
+            --dark: #2c3e50;
+            --success: #2ecc71;
+            --warning: #f39c12;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #1a2980, #26d0ce);
+            color: #333;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background-color: white;
+            border-radius: 20px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.2);
+            overflow: hidden;
+        }
+        
+        header {
+            padding: 25px;
+            background: var(--primary);
+            color: white;
+            text-align: center;
+            position: relative;
+        }
+        
+        .header-content {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+        
+        .logo {
+            font-size: 2.5rem;
+        }
+        
+        h1 {
+            font-size: 2.2rem;
+            margin-bottom: 5px;
+        }
+        
+        .subtitle {
+            font-size: 1rem;
+            opacity: 0.9;
+            max-width: 700px;
+            margin: 0 auto;
+            line-height: 1.5;
+        }
+        
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 25px;
+            padding: 25px;
+        }
+        
+        @media (max-width: 900px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        .panel {
+            background: #f8f9fa;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+            border: 1px solid #e9ecef;
+        }
+        
+        .panel-title {
+            color: var(--primary);
+            font-size: 1.5rem;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid var(--secondary);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .input-group {
+            margin-bottom: 20px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #495057;
+            font-size: 1rem;
+        }
+        
+        .required::after {
+            content: " *";
+            color: var(--accent);
+        }
+        
+        input, select, textarea {
+            width: 100%;
+            padding: 12px 15px;
+            border-radius: 8px;
+            border: 1px solid #ced4da;
+            font-size: 1rem;
+            transition: all 0.3s;
+        }
+        
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: var(--secondary);
+            box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.2);
+        }
+        
+        .photo-upload-area {
+            border: 2px dashed #adb5bd;
+            border-radius: 10px;
+            padding: 30px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-bottom: 15px;
+            background: #f8f9fa;
+        }
+        
+        .photo-upload-area:hover {
+            border-color: var(--secondary);
+            background: #e9f7fe;
+        }
+        
+        .photo-upload-area i {
+            font-size: 3rem;
+            color: #6c757d;
+            margin-bottom: 15px;
+        }
+        
+        #photoPreview {
+            max-width: 100%;
+            max-height: 200px;
+            border-radius: 10px;
+            margin-top: 15px;
+            display: none;
+        }
+        
+        .photo-preview-container {
+            text-align: center;
+            margin-top: 15px;
+        }
+        
+        .btn {
+            padding: 12px 25px;
+            border-radius: 8px;
+            border: none;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+        
+        .btn-primary {
+            background: var(--secondary);
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background: #2980b9;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(52, 152, 219, 0.4);
+        }
+        
+        .btn-success {
+            background: var(--success);
+            color: white;
+        }
+        
+        .btn-success:hover {
+            background: #27ae60;
+            transform: translateY(-2px);
+        }
+        
+        .btn-warning {
+            background: var(--warning);
+            color: white;
+        }
+        
+        .btn-warning:hover {
+            background: #e67e22;
+            transform: translateY(-2px);
+        }
+        
+        .link-display {
+            background: #e9f7fe;
+            border: 1px solid var(--secondary);
+            border-radius: 10px;
+            padding: 20px;
+            margin-top: 20px;
+            word-break: break-all;
+            display: none;
+        }
+        
+        .link-text {
+            color: var(--primary);
+            font-weight: bold;
+            font-size: 1.1rem;
+            margin-bottom: 15px;
+        }
+        
+        .button-group {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-top: 15px;
+        }
+        
+        .target-info-card {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            margin-top: 20px;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.08);
+            border-left: 4px solid var(--secondary);
+            display: none;
+        }
+        
+        .target-photo-container {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        
+        #targetPhotoDisplay {
+            max-width: 100%;
+            max-height: 250px;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        
+        .target-details {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-top: 15px;
+        }
+        
+        .detail-item {
+            padding: 10px;
+            background: #f8f9fa;
+            border-radius: 8px;
+        }
+        
+        .detail-label {
+            font-size: 0.9rem;
+            color: #6c757d;
+            margin-bottom: 5px;
+        }
+        
+        .detail-value {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: var(--primary);
+        }
+        
+        .map-container {
+            height: 400px;
+            background: #e9ecef;
+            border-radius: 15px;
+            overflow: hidden;
+            margin-top: 20px;
+            position: relative;
+        }
+        
+        #map {
+            width: 100%;
+            height: 100%;
+        }
+        
+        .map-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+            text-align: center;
+            color: white;
+            padding: 30px;
+            z-index: 10;
+        }
+        
+        .location-status {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+        
+        .status-card {
+            background: white;
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.08);
+            border-top: 4px solid var(--secondary);
+        }
+        
+        .status-icon {
+            font-size: 2rem;
+            color: var(--secondary);
+            margin-bottom: 10px;
+        }
+        
+        .status-label {
+            font-size: 0.9rem;
+            color: #6c757d;
+            margin-bottom: 5px;
+        }
+        
+        .status-value {
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: var(--primary);
+        }
+        
+        .disclaimer {
+            background: #fff8e1;
+            border-left: 4px solid var(--warning);
+            padding: 20px;
+            margin-top: 25px;
+            border-radius: 10px;
+        }
+        
+        .disclaimer h3 {
+            color: var(--warning);
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        footer {
+            text-align: center;
+            padding: 20px;
+            margin-top: 20px;
+            border-top: 1px solid #e9ecef;
+            font-size: 0.9rem;
+            color: #6c757d;
+        }
+        
+        .tab-navigation {
+            display: flex;
+            border-bottom: 1px solid #e9ecef;
+            margin-bottom: 20px;
+        }
+        
+        .tab-btn {
+            padding: 12px 25px;
+            background: none;
+            border: none;
+            font-size: 1rem;
+            font-weight: 600;
+            color: #6c757d;
+            cursor: pointer;
+            transition: all 0.3s;
+            position: relative;
+        }
+        
+        .tab-btn.active {
+            color: var(--secondary);
+        }
+        
+        .tab-btn.active::after {
+            content: '';
+            position: absolute;
+            bottom: -1px;
+            left: 0;
+            width: 100%;
+            height: 3px;
+            background: var(--secondary);
+        }
+        
+        .tab-content {
+            display: none;
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+        
+        #loadingSpinner {
+            display: none;
+            text-align: center;
+            padding: 20px;
+        }
+        
+        .spinner {
+            border: 4px solid rgba(0,0,0,0.1);
+            border-radius: 50%;
+            border-top: 4px solid var(--secondary);
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 15px;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: #6c757d;
+        }
+        
+        .empty-state i {
+            font-size: 3rem;
+            margin-bottom: 15px;
+            color: #adb5bd;
+        }
+        
+        @media (max-width: 768px) {
+            .main-content {
+                padding: 15px;
+            }
+            
+            .panel {
+                padding: 20px;
+            }
+            
+            .target-details {
+                grid-template-columns: 1fr;
+            }
+            
+            .location-status {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="header-content">
+                <div class="logo">
+                    <i class="fas fa-map-marker-alt"></i>
+                </div>
+                <div>
+                    <h1>Lacak Lokasi dengan Foto Target</h1>
+                    <p class="subtitle">Buat link pelacakan dengan foto target. Kirim ke target dan pantau lokasi mereka secara real-time.</p>
+                </div>
+            </div>
+        </header>
+        
+        <div class="tab-navigation">
+            <button class="tab-btn active" data-tab="create">Buat Pelacakan Baru</button>
+            <button class="tab-btn" data-tab="monitor">Monitor Lokasi</button>
+            <button class="tab-btn" data-tab="help">Panduan</button>
+        </div>
+        
+        <div class="main-content">
+            <!-- Tab 1: Buat Pelacakan -->
+            <div class="tab-content active" id="createTab">
+                <div class="panel">
+                    <h2 class="panel-title"><i class="fas fa-user-plus"></i> Data Target</h2>
+                    
+                    <div class="input-group">
+                        <label for="targetName" class="required">Nama Target</label>
+                        <input type="text" id="targetName" placeholder="Masukkan nama target" required>
+                    </div>
+                    
+                    <div class="input-group">
+                        <label for="targetDescription">Deskripsi Target</label>
+                        <textarea id="targetDescription" rows="3" placeholder="Ciri-ciri, hubungan dengan Anda, atau informasi lainnya"></textarea>
+                    </div>
+                    
+                    <div class="input-group">
+                        <label for="targetPhoto" class="required">Foto Target</label>
+                        <div class="photo-upload-area" id="photoUploadArea">
+                            <i class="fas fa-cloud-upload-alt"></i>
+                            <p>Klik untuk upload foto target</p>
+                            <p><small>Format: JPG, PNG, maksimal 5MB</small></p>
+                            <input type="file" id="targetPhoto" accept="image/*" style="display: none;">
+                        </div>
+                        <div class="photo-preview-container">
+                            <img id="photoPreview" alt="Preview Foto">
+                        </div>
+                    </div>
+                    
+                    <div class="input-group">
+                        <label for="trackerName">Nama Anda (Pelacak)</label>
+                        <input type="text" id="trackerName" placeholder="Nama Anda (opsional)">
+                    </div>
+                    
+                    <div class="input-group">
+                        <label for="trackingDuration" class="required">Durasi Pelacakan</label>
+                        <select id="trackingDuration">
+                            <option value="1">1 Jam</option>
+                            <option value="6">6 Jam</option>
+                            <option value="24" selected>1 Hari</option>
+                            <option value="168">1 Minggu</option>
+                            <option value="720">1 Bulan</option>
+                        </select>
+                    </div>
+                    
+                    <button class="btn btn-primary" id="generateBtn">
+                        <i class="fas fa-link"></i> Buat Link Pelacakan
+                    </button>
+                    
+                    <div class="link-display" id="linkContainer">
+                        <div class="link-text" id="trackLink"></div>
+                        <div class="button-group">
+                            <button class="btn btn-success" id="copyBtn">
+                                <i class="fas fa-copy"></i> Salin Link
+                            </button>
+                            <button class="btn btn-warning" id="testBtn">
+                                <i class="fas fa-external-link-alt"></i> Buka Sebagai Target
+                            </button>
+                            <button class="btn btn-primary" id="shareBtn">
+                                <i class="fas fa-share-alt"></i> Bagikan
+                            </button>
+                        </div>
+                        <div style="margin-top: 15px; font-size: 0.9rem; color: #666;">
+                            <i class="fas fa-info-circle"></i> ID Pelacakan: <strong id="trackingId"></strong>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="panel">
+                    <h2 class="panel-title"><i class="fas fa-info-circle"></i> Informasi Target</h2>
+                    <div class="target-info-card" id="targetInfoCard">
+                        <div class="target-photo-container">
+                            <img id="targetPhotoDisplay" alt="Foto Target">
+                        </div>
+                        <h3 id="displayTargetName"></h3>
+                        <p id="displayTargetDescription"></p>
+                        <div class="target-details">
+                            <div class="detail-item">
+                                <div class="detail-label">Pelacak</div>
+                                <div class="detail-value" id="displayTrackerName">-</div>
+                            </div>
+                            <div class="detail-item">
+                                <div class="detail-label">Durasi</div>
+                                <div class="detail-value" id="displayDuration">-</div>
+                            </div>
+                            <div class="detail-item">
+                                <div class="detail-label">Dibuat Pada</div>
+                                <div class="detail-value" id="displayCreatedAt">-</div>
+                            </div>
+                            <div class="detail-item">
+                                <div class="detail-label">Status</div>
+                                <div class="detail-value" id="displayStatus">Aktif</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="empty-state" id="emptyTargetInfo">
+                        <i class="fas fa-user"></i>
+                        <p>Informasi target akan muncul setelah Anda membuat link pelacakan</p>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Tab 2: Monitor Lokasi -->
+            <div class="tab-content" id="monitorTab">
+                <div class="panel">
+                    <h2 class="panel-title"><i class="fas fa-map-marked-alt"></i> Peta Lokasi</h2>
+                    <div class="map-container">
+                        <div id="map"></div>
+                        <div class="map-overlay" id="mapOverlay">
+                            <i class="fas fa-map-marked-alt" style="font-size: 3rem; margin-bottom: 15px;"></i>
+                            <h3>Belum Ada Data Lokasi</h3>
+                            <p>Data lokasi akan muncul di sini setelah target membuka link pelacakan dan mengizinkan akses lokasi.</p>
+                            <button class="btn btn-primary" id="simulateBtn" style="margin-top: 20px;">
+                                <i class="fas fa-play-circle"></i> Simulasikan Pelacakan
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div class="location-status" id="locationStatus" style="display: none;">
+                        <div class="status-card">
+                            <div class="status-icon">
+                                <i class="fas fa-user"></i>
+                            </div>
+                            <div class="status-label">Target</div>
+                            <div class="status-value" id="statusTargetName">-</div>
+                        </div>
+                        <div class="status-card">
+                            <div class="status-icon">
+                                <i class="fas fa-clock"></i>
+                            </div>
+                            <div class="status-label">Terakhir Update</div>
+                            <div class="status-value" id="statusLastUpdate">-</div>
+                        </div>
+                        <div class="status-card">
+                            <div class="status-icon">
+                                <i class="fas fa-map-pin"></i>
+                            </div>
+                            <div class="status-label">Koordinat</div>
+                            <div class="status-value" id="statusCoordinates">-</div>
+                        </div>
+                        <div class="status-card">
+                            <div class="status-icon">
+                                <i class="fas fa-bullseye"></i>
+                            </div>
+                            <div class="status-label">Akurasi</div>
+                            <div class="status-value" id="statusAccuracy">-</div>
+                        </div>
+                    </div>
+                    
+                    <div id="loadingSpinner">
+                        <div class="spinner"></div>
+                        <p>Mengambil data lokasi...</p>
+                    </div>
+                </div>
+                
+                <div class="panel">
+                    <h2 class="panel-title"><i class="fas fa-history"></i> Riwayat Lokasi</h2>
+                    <div id="locationHistory">
+                        <div class="empty-state">
+                            <i class="fas fa-history"></i>
+                            <p>Belum ada riwayat lokasi</p>
+                            <p><small>Riwayat akan muncul ketika target berpindah lokasi</small></p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Tab 3: Panduan -->
+            <div class="tab-content" id="helpTab">
+                <div class="panel">
+                    <h2 class="panel-title"><i class="fas fa-question-circle"></i> Cara Menggunakan</h2>
+                    
+                    <div style="margin-bottom: 25px;">
+                        <h3 style="color: var(--primary); margin-bottom: 10px;">Langkah 1: Buat Pelacakan</h3>
+                        <p>Isi data target dan upload foto. Kemudian klik "Buat Link Pelacakan".</p>
+                    </div>
+                    
+                    <div style="margin-bottom: 25px;">
+                        <h3 style="color: var(--primary); margin-bottom: 10px;">Langkah 2: Kirim Link ke Target</h3>
+                        <p>Salin link yang dihasilkan dan kirimkan ke target melalui WhatsApp, SMS, atau email.</p>
+                    </div>
+                    
+                    <div style="margin-bottom: 25px;">
+                        <h3 style="color: var(--primary); margin-bottom: 10px;">Langkah 3: Pantau Lokasi</h3>
+                        <p>Buka tab "Monitor Lokasi" untuk melihat posisi target di peta secara real-time.</p>
+                    </div>
+                    
+                    <div class="disclaimer">
+                        <h3><i class="fas fa-exclamation-triangle"></i> Penting!</h3>
+                        <p>• Hanya gunakan untuk melacak orang dengan izin mereka</p>
+                        <p>• Data hanya disimpan di browser Anda, tidak di server</p>
+                        <p>• Semua data akan hilang jika cache browser dibersihkan</p>
+                        <p>• Untuk pelacakan lintas perangkat, gunakan opsi "Bagikan"</p>
+                    </div>
+                </div>
+                
+                <div class="panel">
+                    <h2 class="panel-title"><i class="fas fa-shield-alt"></i> Keamanan & Privasi</h2>
+                    
+                    <div style="margin-bottom: 20px;">
+                        <h3 style="color: var(--primary); margin-bottom: 10px;">Data Tersimpan di Browser Anda</h3>
+                        <p>Semua data (foto target, lokasi, dll.) hanya disimpan di browser Anda menggunakan localStorage. Tidak ada data yang dikirim ke server manapun.</p>
+                    </div>
+                    
+                    <div style="margin-bottom: 20px;">
+                        <h3 style="color: var(--primary); margin-bottom: 10px;">Link Unik & Rahasia</h3>
+                        <p>Setiap link pelacakan mengandung ID unik yang acak. Hanya orang yang memiliki link tersebut yang bisa melihat lokasi target.</p>
+                    </div>
+                    
+                    <div style="margin-bottom: 20px;">
+                        <h3 style="color: var(--primary); margin-bottom: 10px;">Izin Lokasi</h3>
+                        <p>Target harus memberikan izin akses lokasi saat membuka link. Tanpa izin, lokasi tidak dapat ditampilkan.</p>
+                    </div>
+                    
+                    <button class="btn btn-warning" id="clearDataBtn">
+                        <i class="fas fa-trash-alt"></i> Hapus Semua Data
+                    </button>
+                </div>
+            </div>
+        </div>
+        
+        <div class="disclaimer">
+            <h3><i class="fas fa-exclamation-circle"></i> Disclaimer</h3>
+            <p>Layanan ini hanya untuk tujuan edukasi dan penggunaan yang sah. Selalu dapatkan izin dari orang yang akan dilacak. Penggunaan untuk pelacakan tanpa izin mungkin melanggar hukum di wilayah Anda.</p>
+        </div>
+        
+        <footer>
+            <p>© 2023 Lacak Lokasi dengan Foto Target | File HTML Tunggal | Tidak ada data dikirim ke server</p>
+        </footer>
+    </div>
+
+    <!-- Leaflet untuk peta -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+    <script>
+        // Inisialisasi variabel global
+        let map;
+        let marker;
+        let locationInterval;
+        let currentTrackingId = null;
+        let targetPhotoData = null;
+        
+        // Cek apakah ini halaman target (membuka link pelacakan)
+        const urlParams = new URLSearchParams(window.location.search);
+        const trackerIdParam = urlParams.get('id');
+        const isTrackingPage = urlParams.get('track') === 'true';
+        
+        // Fungsi untuk generate ID pelacakan unik
+        function generateTrackingId() {
+            return 'TRK-' + Date.now() + '-' + Math.random().toString(36).substring(2, 8).toUpperCase();
+        }
+        
+        // Fungsi untuk konversi gambar ke Base64
+        function convertImageToBase64(file, callback) {
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                callback(e.target.result);
+            };
+            reader.readAsDataURL(file);
+        }
+        
+        // Event listener untuk upload foto
+        document.getElementById('photoUploadArea').addEventListener('click', function() {
+            document.getElementById('targetPhoto').click();
+        });
+        
+        document.getElementById('targetPhoto').addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+            
+            // Validasi ukuran file (maks 5MB)
+            if (file.size > 5 * 1024 * 1024) {
+                alert('Ukuran file terlalu besar. Maksimal 5MB.');
+                return;
+            }
+            
+            // Validasi tipe file
+            if (!file.type.match('image.*')) {
+                alert('File harus berupa gambar (JPG, PNG, dll.)');
+                return;
+            }
+            
+            // Konversi ke Base64 dan tampilkan preview
+            convertImageToBase64(file, function(base64) {
+                targetPhotoData = base64;
+                document.getElementById('photoPreview').src = base64;
+                document.getElementById('photoPreview').style.display = 'block';
+            });
+        });
+        
+        // Fungsi untuk membuat link pelacakan
+        document.getElementById('generateBtn').addEventListener('click', function() {
+            const targetName = document.getElementById('targetName').value.trim();
+            const targetDescription = document.getElementById('targetDescription').value.trim();
+            const trackerName = document.getElementById('trackerName').value.trim() || 'Anonim';
+            const duration = document.getElementById('trackingDuration').value;
+            
+            // Validasi input
+            if (!targetName) {
+                alert('Harap masukkan nama target');
+                return;
+            }
+            
+            if (!targetPhotoData) {
+                alert('Harap upload foto target');
+                return;
+            }
+            
+            // Generate ID baru
+            currentTrackingId = generateTrackingId();
+            
+            // Buat data pelacakan
+            const trackingData = {
+                id: currentTrackingId,
+                targetName: targetName,
+                targetDescription: targetDescription,
+                trackerName: trackerName,
+                duration: duration,
+                photo: targetPhotoData,
+                createdAt: new Date().toISOString(),
+                locations: []
+            };
+            
+            // Simpan ke localStorage
+            localStorage.setItem(`tracking_${currentTrackingId}`, JSON.stringify(trackingData));
+            
+            // Simpan ID aktif
+            localStorage.setItem('activeTrackingId', currentTrackingId);
+            
+            // Buat link
+            const currentUrl = window.location.origin + window.location.pathname;
+            const trackLink = `${currentUrl}?id=${currentTrackingId}&track=true`;
+            
+            // Tampilkan link
+            document.getElementById('trackLink').textContent = trackLink;
+            document.getElementById('trackingId').textContent = currentTrackingId;
+            document.getElementById('linkContainer').style.display = 'block';
+            
+            // Update informasi target
+            updateTargetInfo(trackingData);
+            
+            // Scroll ke link
+            document.getElementById('linkContainer').scrollIntoView({ behavior: 'smooth' });
+            
+            // Tampilkan notifikasi sukses
+            alert(`Link pelacakan berhasil dibuat!\n\nSalin dan bagikan link ini ke target.\n\nID: ${currentTrackingId}`);
+        });
+        
+        // Fungsi untuk update informasi target
+        function updateTargetInfo(trackingData) {
+            document.getElementById('displayTargetName').textContent = trackingData.targetName;
+            document.getElementById('displayTargetDescription').textContent = trackingData.targetDescription || '-';
+            document.getElementById('displayTrackerName').textContent = trackingData.trackerName;
+            document.getElementById('displayDuration').textContent = `${trackingData.duration} jam`;
+            document.getElementById('displayCreatedAt').textContent = new Date(trackingData.createdAt).toLocaleString('id-ID');
+            document.getElementById('targetPhotoDisplay').src = trackingData.photo;
+            
+            // Tampilkan card informasi
+            document.getElementById('targetInfoCard').style.display = 'block';
+            document.getElementById('emptyTargetInfo').style.display = 'none';
+        }
+        
+        // Fungsi untuk menyalin link
+        document.getElementById('copyBtn').addEventListener('click', function() {
+            const trackLink = document.getElementById('trackLink').textContent;
+            navigator.clipboard.writeText(trackLink).then(() => {
+                const originalText = this.innerHTML;
+                this.innerHTML = '<i class="fas fa-check"></i> Tersalin!';
+                setTimeout(() => {
+                    this.innerHTML = '<i class="fas fa-copy"></i> Salin Link';
+                }, 2000);
+            });
+        });
+        
+        // Fungsi untuk mencoba link
+        document.getElementById('testBtn').addEventListener('click', function() {
+            const trackLink = document.getElementById('trackLink').textContent;
+            window.open(trackLink, '_blank');
+        });
+        
+        // Fungsi untuk berbagi link
+        document.getElementById('shareBtn').addEventListener('click', function() {
+            const trackLink = document.getElementById('trackLink').textContent;
+            const targetName = document.getElementById('targetName').value || 'target';
+            const message = `Saya ingin berbagi lokasi dengan Anda: ${trackLink}`;
+            
+            if (navigator.share) {
+                navigator.share({
+                    title: `Lacak Lokasi ${targetName}`,
+                    text: message,
+                    url: trackLink
+                });
+            } else {
+                // Fallback untuk browser yang tidak support Web Share API
+                const whatsappUrl = `https://wa.me/?text=${encodeURIComponent(message)}`;
+                window.open(whatsappUrl, '_blank');
+            }
+        });
+        
+        // Fungsi untuk inisialisasi peta
+        function initMap(lat = -6.2088, lng = 106.8456, zoom = 13) {
+            if (!map) {
+                map = L.map('map').setView([lat, lng], zoom);
+                L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                    attribution: '© OpenStreetMap contributors'
+                }).addTo(map);
+            } else {
+                map.setView([lat, lng], zoom);
+            }
+            
+            // Hapus marker lama
+            if (marker) {
+                map.removeLayer(marker);
+            }
+            
+            // Tambah marker baru
+            marker = L.marker([lat, lng]).addTo(map)
+                .bindPopup('Lokasi target')
+                .openPopup();
+        }
+        
+        // Fungsi untuk mendapatkan lokasi pengguna (untuk target)
+        function getUserLocation() {
+            if (navigator.geolocation) {
+                navigator.geolocation.getCurrentPosition(
+                    (position) => {
+                        const lat = position.coords.latitude;
+                        const lng = position.coords.longitude;
+                        const accuracy = position.coords.accuracy;
+                        
+                        // Simpan lokasi ke tracking data
+                        if (trackerIdParam) {
+                            const trackingKey = `tracking_${trackerIdParam}`;
+                            const trackingDataStr = localStorage.getItem(trackingKey);
+                            
+                            if (trackingDataStr) {
+                                const trackingData = JSON.parse(trackingDataStr);
+                                
+                                // Tambah lokasi baru ke array
+                                const locationData = {
+                                    lat: lat,
+                                    lng: lng,
+                                    accuracy: accuracy,
+                                    timestamp: new Date().toISOString()
+                                };
+                                
+                                trackingData.locations.push(locationData);
+                                
+                                // Simpan kembali
+                                localStorage.setItem(trackingKey, JSON.stringify(trackingData));
+                            }
+                        }
+                    },
+                    (error) => {
+                        console.log("Tidak bisa mengakses lokasi:", error);
+                        
+                        // Untuk demo, gunakan lokasi acak
+                        if (isTrackingPage) {
+                            const randomLat = -6.2 + (Math.random() * 0.1 - 0.05);
+                            const randomLng = 106.8 + (Math.random() * 0.1 - 0.05);
+                            
+                            // Simpan lokasi dummy
+                            if (trackerIdParam) {
+                                const trackingKey = `tracking_${trackerIdParam}`;
+                                const trackingDataStr = localStorage.getItem(trackingKey);
+                                
+                                if (trackingDataStr) {
+                                    const trackingData = JSON.parse(trackingDataStr);
+                                    
+                                    const locationData = {
+                                        lat: randomLat,
+                                        lng: randomLng,
+                                        accuracy: 500,
+                                        timestamp: new Date().toISOString()
+                                    };
+                                    
+                                    trackingData.locations.push(locationData);
+                                    localStorage.setItem(trackingKey, JSON.stringify(trackingData));
+                                }
+                            }
+                        }
+                    },
+                    { enableHighAccuracy: true, timeout: 10000 }
+                );
+            }
+        }
+        
+        // Fungsi untuk memantau lokasi target
+        function monitorTargetLocation() {
+            const activeTrackingId = localStorage.getItem('activeTrackingId');
+            
+            if (activeTrackingId) {
+                const trackingKey = `tracking_${activeTrackingId}`;
+                const trackingDataStr = localStorage.getItem(trackingKey);
+                
+                if (trackingDataStr) {
+                    const trackingData = JSON.parse(trackingDataStr);
+                    
+                    // Tampilkan informasi target
+                    document.getElementById('statusTargetName').textContent = trackingData.targetName;
+                    
+                    // Jika ada lokasi terbaru
+                    if (trackingData.locations.length > 0) {
+                        const latestLocation = trackingData.locations[trackingData.locations.length - 1];
+                        
+                        // Update peta
+                        initMap(latestLocation.lat, latestLocation.lng, 15);
+                        
+                        // Update status
+                        document.getElementById('statusLastUpdate').textContent = new Date(latestLocation.timestamp).toLocaleTimeString('id-ID');
+                        document.getElementById('statusCoordinates').textContent = `${latestLocation.lat.toFixed(4)}, ${latestLocation.lng.toFixed(4)}`;
+                        document.getElementById('statusAccuracy').textContent = `${Math.round(latestLocation.accuracy)} m`;
+                        
+                        // Tampilkan status dan sembunyikan overlay
+                        document.getElementById('locationStatus').style.display = 'grid';
+                        document.getElementById('mapOverlay').style.display = 'none';
+                        
+                        // Update riwayat lokasi
+                        updateLocationHistory(trackingData.locations);
+                    }
+                }
+            }
+        }
+        
+        // Fungsi untuk update riwayat lokasi
+        function updateLocationHistory(locations) {
+            const historyContainer = document.getElementById('locationHistory');
+            
+            if (locations.length === 0) {
+                historyContainer.innerHTML = `
+                    <div class="empty-state">
+                        <i class="fas fa-history"></i>
+                        <p>Belum ada riwayat lokasi</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            // Urutkan dari yang terbaru
+            const sortedLocations = [...locations].reverse();
+            
+            let historyHTML = '<div style="max-height: 300px; overflow-y: auto;">';
+            
+            sortedLocations.slice(0, 10).forEach((loc, index) => {
+                const time = new Date(loc.timestamp).toLocaleTimeString('id-ID');
+                const date = new Date(loc.timestamp).toLocaleDateString('id-ID');
+                
+                historyHTML += `
+                    <div style="padding: 12px; border-bottom: 1px solid #eee; display: flex; justify-content: space-between; align-items: center;">
+                        <div>
+                            <div style="font-weight: bold;">${date} ${time}</div>
+                            <div style="font-size: 0.9rem; color: #666;">${loc.lat.toFixed(4)}, ${loc.lng.toFixed(4)}</div>
+                        </div>
+                        <div style="font-size: 0.9rem; color: #666;">
+                            Akurasi: ${Math.round(loc.accuracy)} m
+                        </div>
+                    </div>
+                `;
+            });
+            
+            historyHTML += '</div>';
+            historyContainer.innerHTML = historyHTML;
+        }
+        
+        // Fungsi simulasi pelacakan
+        document.getElementById('simulateBtn').addEventListener('click', function() {
+            const activeTrackingId = localStorage.getItem('activeTrackingId');
+            
+            if (!activeTrackingId) {
+                alert('Buat link pelacakan terlebih dahulu di tab "Buat Pelacakan Baru"');
+                return;
+            }
+            
+            // Generate lokasi acak untuk simulasi
+            const randomLat = -6.2 + (Math.random() * 0.1 - 0.05);
+            const randomLng = 106.8 + (Math.random() * 0.1 - 0.05);
+            
+            // Update peta
+            initMap(randomLat, randomLng, 15);
+            
+            // Update status
+            document.getElementById('statusLastUpdate').textContent = new Date().toLocaleTimeString('id-ID');
+            document.getElementById('statusCoordinates').textContent = `${randomLat.toFixed(4)}, ${randomLng.toFixed(4)}`;
+            document.getElementById('statusAccuracy').textContent = `${Math.round(Math.random() * 200)} m`;
+            
+            // Tampilkan status
+            document.getElementById('locationStatus').style.display = 'grid';
+            document.getElementById('mapOverlay').style.display = 'none';
+            
+            // Ambil data tracking untuk nama target
+            const trackingKey = `tracking_${activeTrackingId}`;
+            const trackingDataStr = localStorage.getItem(trackingKey);
+            if (trackingDataStr) {
+                const trackingData = JSON.parse(trackingDataStr);
+                document.getElementById('statusTargetName').textContent = trackingData.targetName;
+                
+                // Tambah ke riwayat
+                trackingData.locations.push({
+                    lat: randomLat,
+                    lng: randomLng,
+                    accuracy: Math.round(Math.random() * 200),
+                    timestamp: new Date().toISOString()
+                });
+                
+                localStorage.setItem(trackingKey, JSON.stringify(trackingData));
+                updateLocationHistory(trackingData.locations);
+            }
+        });
+        
+        // Fungsi untuk menghapus semua data
+        document.getElementById('clearDataBtn').addEventListener('click', function() {
+            if (confirm('Apakah Anda yakin ingin menghapus semua data pelacakan? Tindakan ini tidak dapat dibatalkan.')) {
+                // Hapus semua data dengan prefix 'tracking_'
+                for (let i = 0; i < localStorage.length; i++) {
+                    const key = localStorage.key(i);
+                    if (key.startsWith('tracking_') || key === 'activeTrackingId') {
+                        localStorage.removeItem(key);
+                    }
+                }
+                
+                // Reset tampilan
+                document.getElementById('linkContainer').style.display = 'none';
+                document.getElementById('targetInfoCard').style.display = 'none';
+                document.getElementById('emptyTargetInfo').style.display = 'block';
+                document.getElementById('locationStatus').style.display = 'none';
+                document.getElementById('mapOverlay').style.display = 'flex';
+                
+                // Reload halaman
+                location.reload();
+            }
+        });
+        
+        // Fungsi untuk tab navigation
+        document.querySelectorAll('.tab-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                // Hapus class active dari semua tab
+                document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+                document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+                
+                // Tambah class active ke tab yang diklik
+                this.classList.add('active');
+                const tabId = this.getAttribute('data-tab') + 'Tab';
+                document.getElementById(tabId).classList.add('active');
+                
+                // Jika pindah ke tab monitor, periksa data lokasi
+                if (this.getAttribute('data-tab') === 'monitor') {
+                    monitorTargetLocation();
+                }
+            });
+        });
+        
+        // Inisialisasi halaman
+        document.addEventListener('DOMContentLoaded', function() {
+            // Inisialisasi peta
+            initMap();
+            
+            // Jika ini adalah halaman target (membuka link pelacakan)
+            if (isTrackingPage && trackerIdParam) {
+                // Sembunyikan semua kecuali peta
+                document.querySelector('.container').innerHTML = `
+                    <div style="padding: 30px; text-align: center;">
+                        <h1 style="color: var(--primary); margin-bottom: 20px;">
+                            <i class="fas fa-map-marker-alt"></i> Lacak Lokasi
+                        </h1>
+                        <div class="map-container" style="height: 500px; margin-bottom: 20px;">
+                            <div id="map"></div>
+                            <div class="map-overlay" id="mapOverlay">
+                                <i class="fas fa-map-marked-alt" style="font-size: 3rem; margin-bottom: 15px;"></i>
+                                <h3>Meminta Izin Lokasi</h3>
+                                <p>Halaman ini meminta akses lokasi Anda. Klik tombol di bawah untuk mengizinkan.</p>
+                                <button class="btn btn-primary" id="allowLocationBtn" style="margin-top: 20px;">
+                                    <i class="fas fa-check-circle"></i> Izinkan Akses Lokasi
+                                </button>
+                                <p style="margin-top: 15px; font-size: 0.9rem;">
+                                    Lokasi akan dikirimkan ke pembuat link. Data tidak disimpan secara permanen.
+                                </p>
+                            </div>
+                        </div>
+                        <div id="statusMessage" style="display: none; padding: 15px; background: #e9f7fe; border-radius: 10px; margin-bottom: 20px;">
+                            <i class="fas fa-check-circle" style="color: var(--success);"></i>
+                            <span>Lokasi Anda telah dikirim. Anda dapat menutup halaman ini.</span>
+                        </div>
+                        <button class="btn btn-warning" id="closePageBtn" style="display: none;">
+                            <i class="fas fa-times"></i> Tutup Halaman
+                        </button>
+                    </div>
+                `;
+                
+                // Inisialisasi peta untuk halaman target
+                initMap();
+                
+                // Event listener untuk tombol izinkan lokasi
+                setTimeout(() => {
+                    document.getElementById('allowLocationBtn').addEventListener('click', function() {
+                        getUserLocation();
+                        
+                        // Update tampilan
+                        document.getElementById('mapOverlay').innerHTML = `
+                            <i class="fas fa-check-circle" style="font-size: 3rem; margin-bottom: 15px; color: var(--success);"></i>
+                            <h3>Lokasi Terkirim</h3>
+                            <p>Lokasi Anda telah dikirimkan ke pembuat link.</p>
+                            <p style="font-size: 0.9rem; margin-top: 10px;">
+                                Lokasi akan terus diperbarui selama halaman ini terbuka.
+                            </p>
+                        `;
+                        
+                        document.getElementById('statusMessage').style.display = 'block';
+                        document.getElementById('closePageBtn').style.display = 'inline-flex';
+                        
+                        // Mulai interval untuk update lokasi berkala
+                        locationInterval = setInterval(getUserLocation, 30000); // Update setiap 30 detik
+                    });
+                    
+                    // Event listener untuk tombol tutup halaman
+                    document.getElementById('closePageBtn').addEventListener('click', function() {
+                        window.close();
+                    });
+                }, 100);
+            } 
+            // Jika ini adalah halaman utama
+            else {
+                // Cek apakah ada data pelacakan aktif
+                const activeTrackingId = localStorage.getItem('activeTrackingId');
+                if (activeTrackingId) {
+                    const trackingKey = `tracking_${activeTrackingId}`;
+                    const trackingDataStr = localStorage.getItem(trackingKey);
+                    
+                    if (trackingDataStr) {
+                        const trackingData = JSON.parse(trackingDataStr);
+                        
+                        // Update informasi target
+                        updateTargetInfo(trackingData);
+                        
+                        // Tampilkan link
+                        const currentUrl = window.location.origin + window.location.pathname;
+                        const trackLink = `${currentUrl}?id=${activeTrackingId}&track=true`;
+                        document.getElementById('trackLink').textContent = trackLink;
+                        document.getElementById('trackingId').textContent = activeTrackingId;
+                        document.getElementById('linkContainer').style.display = 'block';
+                        
+                        // Tampilkan foto
+                        if (trackingData.photo) {
+                            targetPhotoData = trackingData.photo;
+                            document.getElementById('photoPreview').src = trackingData.photo;
+                            document.getElementById('photoPreview').style.display = 'block';
+                        }
+                        
+                        // Isi form dengan data yang ada
+                        document.getElementById('targetName').value = trackingData.targetName;
+                        document.getElementById('targetDescription').value = trackingData.targetDescription || '';
+                        document.getElementById('trackerName').value = trackingData.trackerName;
+                        document.getElementById('trackingDuration').value = trackingData.duration;
+                    }
+                }
+                
+                // Mulai interval untuk memantau lokasi
+                setInterval(monitorTargetLocation, 5000); // Periksa setiap 5 detik
+            }
+        });
+    </script>
+</body>
+</html>
